@@ -9,7 +9,7 @@ import pandas as pd
 # Data produk dan pesanan disimpan dalam SQLite.
 # =========================================================
 
-DB_FILE = Path(_file_).with_name("kedai_online.db")
+DB_FILE = Path(os.getcwd()) / "kedai_kraftangan.db"
 ADMIN_PASSWORD = "admin123"  # Tukar kata laluan ini sebelum digunakan.
 
 st.set_page_config(
