@@ -15,7 +15,7 @@ st.write("---")
 
 # ========== GAMBAR ==========
 st.image(
-    "https://images.unsplash.com/photo-1556767576-ec0fd6a94d5d?w=900",
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kerajinan_tangan_dari_kayu.JPG/640px-Kerajinan_tangan_dari_kayu.JPG",
     caption="Kraftangan unik buatan tangan",
     use_container_width=True
 )
