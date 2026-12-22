@@ -6,7 +6,7 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🏪 Kedai Kraftangan Kita")
+st.title("🏪 Dapur Abang Din")
 st.subheader("Selamat Datang ke Dapur Abang Din")
 st.write("---")
 
