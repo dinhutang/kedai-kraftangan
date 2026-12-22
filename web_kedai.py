@@ -1,38 +1,44 @@
-
-
-
 import streamlit as st
 
+# ========== TETAPAN HALAMAN ==========
+st.set_page_config(
+    page_title="Kedai Kraftangan Kita",
+    page_icon="🏪",
+    layout="wide"
+)
+
+# ========== TAJUK & PENGENALAN ==========
 st.title("🏪 Kedai Kraftangan Kita")
-st.subheader("Selamat Datang!")
-
-st.subheader("📊 Kira Harga Akhir")
-harga = st.number_input("Masukkan harga barang:", min_value=0)
-kuantiti = st.number_input("Masukkan jumlah belian:", min_value=1)
-
-if st.button("Kira Sekarang"):
-    jumlah = harga * kuantiti
-    
-    if jumlah >= 1000:
-        diskaun = jumlah * 10 / 100
-        jumlah = jumlah - diskaun
-        st.success(f"🎉 Tahniah! Dapat diskaun 10% — Jimat RM{int(diskaun)}")
-    
-    st.info(f"**JUMLAH BAYAR: RM{int(jumlah)}**")
+st.subheader("Selamat Datang ke Pusat Kraftangan Buatan Tangan")
 
 st.write("---")
 
-st.subheader("💬 Tanya Pembantu")
-tanya = st.text_input("Taip soalan anda:")
+# ========== GAMBAR ==========
+st.image(
+    "https://images.unsplash.com/photo-1556767576-ec0fd6a94d5d?w=900",
+    caption="Kraftangan unik buatan tangan",
+    use_container_width=True
+)
 
-if tanya:
-    tanya_kecil = tanya.lower()
-    
-    if "hai" in tanya_kecil:
-        st.write("🤖 Hai! Apa khabar?")
-    elif "harga" in tanya_kecil:
-        st.write("🤖 Guna kotak di atas untuk kira harga barang!")
-    elif "terima kasih" in tanya_kecil:
-        st.write("🤖 Sama-sama! Semoga berjumpa lagi 😊")
-    else:
-        st.write("🤖 Maaf, saya masih belajar — cuba tanya tentang harga!")
+st.write("---")
+
+# ========== RUANG KIRA HARGA ==========
+st.header("🧮 Kira Harga Akhir")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    harga_barang = st.number_input("Masukkan harga barang (RM)", min_value=0, value=0)
+
+with col2:
+    kuantiti = st.number_input("Masukkan jumlah belian", min_value=1, value=1)
+
+if st.button("✨ Kira Sekarang!", type="primary"):
+    jumlah = harga_barang * kuantiti
+    st.success(f"✅ Jumlah Keseluruhan: *RM {jumlah:.2f}*")
+
+st.write("---")
+
+# ========== TENTANG KAMI ==========
+st.header("📜 Tentang Kami")
+st.info("Kami menghasilkan pelbagai jenis kraftangan buatan tangan yang unik untuk dipasarkan ke dalam dan luar negara.")
