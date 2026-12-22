@@ -13,7 +13,7 @@ st.write("---")
 # Guna gambar dari internet — tak perlu fail sendiri!
 st.image(
     "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800",
-    caption="Kraftangan unik buatan tangan",
+    caption="Dapur Abang Din",
     use_container_width=True
 )
 
