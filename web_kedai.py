@@ -5,20 +5,14 @@ from pathlib import Path
 import pandas as pd
 import os
 
-# =========================================================
-# KEDAI KRAFTANGAN KITA — Versi Dibaiki untuk Streamlit Cloud
-# =========================================================
-
 DB_FILE = Path(os.getcwd()) / "kedai_kraftangan.db"
-ADMIN_PASSWORD = "admin123"  # Tukar kata laluan ini sebelum digunakan.
+ADMIN_PASSWORD = "admin123"
 
 st.set_page_config(
     page_title="Kedai Kraftangan Kita",
     page_icon="🏺",
     layout="wide"
 )
-
-# ------------------------- DATABASE -------------------------
 
 def get_connection():
     conn = sqlite3.connect(DB_FILE, check_same_thread=False)
@@ -76,8 +70,6 @@ def get_products(active_only=True):
 
 init_db()
 
-# ------------------------- SESSION STATE -------------------------
-
 if "cart" not in st.session_state:
     st.session_state.cart = {}
 if "last_order_id" not in st.session_state:
@@ -85,27 +77,18 @@ if "last_order_id" not in st.session_state:
 if "admin_logged_in" not in st.session_state:
     st.session_state.admin_logged_in = False
 
-# ------------------------- HEADER -------------------------
-
 st.title("🏺 Kedai Kraftangan Kita")
 st.subheader("Kraf tangan asli — unik, bermutu, terus dari pengrajin")
 st.caption("Katalog produk • Troli belian • Pesanan pelanggan • Pengurusan kedai")
 st.divider()
-
-# ------------------------- NAVIGATION -------------------------
 
 page = st.sidebar.radio(
     "Menu Utama",
     ["🏠 Kedai", "🛒 Troli Belian", "📦 Semak Pesanan", "🔐 Admin / Pengurusan"]
 )
 
-# =========================================================
-# KEDAI / KATALOG PRODUK
-# =========================================================
-
 if page == "🏠 Kedai":
     products = get_products()
-
     st.header("🛍️ Katalog Produk")
     if products.empty:
         st.info("Belum ada produk. Admin boleh tambah produk melalui menu Admin / Pengurusan.")
@@ -118,7 +101,6 @@ if page == "🏠 Kedai":
             search = st.text_input("🔎 Cari produk", placeholder="Contoh: anyaman, ukiran, tembikar...")
         with c2:
             selected_category = st.selectbox("Kategori", categories)
-
         filtered = products.copy()
         if search:
             filtered = filtered[
@@ -127,7 +109,6 @@ if page == "🏠 Kedai":
             ]
         if selected_category != "Semua Kategori":
             filtered = filtered[filtered["category"] == selected_category]
-
         if filtered.empty:
             st.warning("Tiada produk dijumpai.")
         else:
@@ -146,22 +127,15 @@ if page == "🏠 Kedai":
                     st.write(product["description"] or "")
                     st.markdown(f"### RM {product['price']:.2f}")
                     st.caption(f"Baki stok: {int(product['stock'])}")
-
                     qty = st.number_input(
-                        "Kuantiti",
-                        min_value=1,
+                        "Kuantiti", min_value=1,
                         max_value=max(1, int(product["stock"])),
-                        value=1,
-                        key=f"qty_{int(product['id'])}",
+                        value=1, key=f"qty_{int(product['id'])}",
                         disabled=int(product["stock"]) <= 0
                     )
                     if int(product["stock"]) <= 0:
                         st.error("Stok habis")
-                    elif st.button(
-                        "➕ Masuk Troli",
-                        key=f"add_{int(product['id'])}",
-                        use_container_width=True
-                    ):
+                    elif st.button("➕ Masuk Troli", key=f"add_{int(product['id'])}", use_container_width=True):
                         pid = int(product["id"])
                         current_qty = st.session_state.cart.get(pid, 0)
                         if current_qty + int(qty) > int(product["stock"]):
@@ -171,21 +145,15 @@ if page == "🏠 Kedai":
                             st.success("Produk dimasukkan ke dalam troli.")
                 st.divider()
 
-# =========================================================
-# TROLI BELIAN & SEMAKAN PESANAN
-# =========================================================
-
 elif page == "🛒 Troli Belian":
     st.header("🛒 Troli Belian")
     cart = st.session_state.cart
-
     if not cart:
         st.info("Troli anda masih kosong. Pilih produk di halaman Kedai.")
     else:
         products = get_products(active_only=False).set_index("id")
         total = 0.0
         items_to_show = []
-
         for pid, qty in list(cart.items()):
             if pid not in products.index:
                 continue
@@ -198,26 +166,20 @@ elif page == "🛒 Troli Belian":
                 "Kuantiti": int(qty),
                 "Jumlah (RM)": subtotal
             })
-
         if items_to_show:
             st.dataframe(pd.DataFrame(items_to_show), use_container_width=True, hide_index=True)
             st.markdown(f"## Jumlah: RM {total:.2f}")
-
             col_a, col_b = st.columns(2)
             with col_a:
                 if st.button("🗑️ Kosongkan Troli"):
                     st.session_state.cart = {}
                     st.rerun()
-            with col_b:
-                st.write("")
-
             st.subheader("📝 Maklumat Pelanggan")
             with st.form("checkout_form"):
                 customer_name = st.text_input("Nama penuh")
                 phone = st.text_input("Nombor telefon")
                 address = st.text_area("Alamat penghantaran")
                 submitted = st.form_submit_button("✅ Hantar Pesanan", type="primary")
-
             if submitted:
                 if not customer_name.strip() or not phone.strip() or not address.strip():
                     st.error("Sila lengkapkan nama, nombor telefon dan alamat.")
@@ -226,29 +188,22 @@ elif page == "🛒 Troli Belian":
                         with get_connection() as conn:
                             for pid, qty in cart.items():
                                 row = conn.execute(
-                                    "SELECT name, price, stock, active FROM products WHERE id=?",
-                                    (pid,)
+                                    "SELECT name, price, stock, active FROM products WHERE id=?", (pid,)
                                 ).fetchone()
                                 if row is None or row["active"] != 1:
                                     raise ValueError("Salah satu produk sudah tidak tersedia.")
                                 if int(row["stock"]) < int(qty):
                                     raise ValueError(f"Stok tidak mencukupi untuk {row['name']}.")
-
                             order_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                             cursor = conn.execute(
                                 """INSERT INTO orders
                                 (customer_name, phone, address, order_date, total, status)
                                 VALUES (?, ?, ?, ?, ?, ?)""",
-                                (customer_name.strip(), phone.strip(), address.strip(),
-                                 order_date, total, "Baru")
+                                (customer_name.strip(), phone.strip(), address.strip(), order_date, total, "Baru")
                             )
                             order_id = cursor.lastrowid
-
                             for pid, qty in cart.items():
-                                row = conn.execute(
-                                    "SELECT name, price FROM products WHERE id=?",
-                                    (pid,)
-                                ).fetchone()
+                                row = conn.execute("SELECT name, price FROM products WHERE id=?", (pid,)).fetchone()
                                 price = float(row["price"])
                                 subtotal = price * int(qty)
                                 conn.execute(
@@ -257,11 +212,7 @@ elif page == "🛒 Troli Belian":
                                     VALUES (?, ?, ?, ?, ?, ?)""",
                                     (order_id, pid, row["name"], price, qty, subtotal)
                                 )
-                                conn.execute(
-                                    "UPDATE products SET stock = stock - ? WHERE id=?",
-                                    (qty, pid)
-                                )
-
+                                conn.execute("UPDATE products SET stock = stock - ? WHERE id=?", (qty, pid))
                         st.session_state.last_order_id = order_id
                         st.session_state.cart = {}
                         st.success(f"Pesanan berjaya dihantar! Nombor pesanan anda: #{order_id}")
@@ -269,25 +220,13 @@ elif page == "🛒 Troli Belian":
                     except ValueError as error:
                         st.error(str(error))
 
-# =========================================================
-# SEMAKAN STATUS PESANAN
-# =========================================================
-
 elif page == "📦 Semak Pesanan":
     st.header("📦 Semak Pesanan")
     order_id_input = st.number_input("Masukkan nombor pesanan", min_value=1, step=1)
-
     if st.button("Semak Status"):
         with get_connection() as conn:
-            order = conn.execute(
-                "SELECT * FROM orders WHERE id=?",
-                (int(order_id_input),)
-            ).fetchone()
-            items = conn.execute(
-                "SELECT * FROM order_items WHERE order_id=?",
-                (int(order_id_input),)
-            ).fetchall()
-
+            order = conn.execute("SELECT * FROM orders WHERE id=?", (int(order_id_input),)).fetchone()
+            items = conn.execute("SELECT * FROM order_items WHERE order_id=?", (int(order_id_input),)).fetchall()
         if order is None:
             st.error("Nombor pesanan tidak dijumpai.")
         else:
@@ -304,13 +243,8 @@ elif page == "📦 Semak Pesanan":
             } for x in items]
             st.dataframe(pd.DataFrame(item_data), use_container_width=True, hide_index=True)
 
-# =========================================================
-# PENGURUSAN ADMIN
-# =========================================================
-
 elif page == "🔐 Admin / Pengurusan":
     st.header("🔐 Admin / Pengurusan Kedai")
-
     if not st.session_state.admin_logged_in:
         st.warning("Bahagian ini untuk pemilik atau pengurus kedai sahaja.")
         with st.form("admin_login"):
@@ -326,11 +260,7 @@ elif page == "🔐 Admin / Pengurusan":
         if st.button("Log Keluar"):
             st.session_state.admin_logged_in = False
             st.rerun()
-
-        tab_products, tab_orders, tab_report = st.tabs(
-            ["➕ Produk", "📦 Pesanan", "📊 Laporan Jualan"]
-        )
-
+        tab_products, tab_orders, tab_report = st.tabs(["➕ Produk", "📦 Pesanan", "📊 Laporan Jualan"])
         with tab_products:
             st.subheader("Tambah Produk Baharu")
             with st.form("add_product_form", clear_on_submit=True):
@@ -341,7 +271,6 @@ elif page == "🔐 Admin / Pengurusan":
                 stock = st.number_input("Stok tersedia", min_value=0, step=1)
                 image_url = st.text_input("Pautan gambar produk (URL)")
                 add_product = st.form_submit_button("Simpan Produk", type="primary")
-
             if add_product:
                 if not name.strip() or price <= 0:
                     st.error("Masukkan nama produk dan harga yang sah.")
@@ -351,16 +280,28 @@ elif page == "🔐 Admin / Pengurusan":
                             """INSERT INTO products
                             (name, category, description, price, stock, image_url)
                             VALUES (?, ?, ?, ?, ?, ?)""",
-                            (name.strip(), category.strip(), description.strip(),
-                             float(price), int(stock), image_url.strip())
+                            (name.strip(), category.strip(), description.strip(), float(price), int(stock), image_url.strip())
                         )
                     st.success("Produk berjaya ditambah.")
                     st.rerun()
-
             st.subheader("Senarai Produk")
             all_products = get_products(active_only=False)
             if all_products.empty:
                 st.info("Belum ada produk.")
             else:
-                st.dataframe(
-                   
+                st.dataframe(all_products[["id", "name", "category", "price", "stock", "active"]], use_container_width=True, hide_index=True)
+                product_ids = all_products["id"].astype(int).tolist()
+                selected_id = st.selectbox("Pilih ID produk", product_ids)
+                selected_product = all_products[all_products["id"] == selected_id].iloc[0]
+                with st.form("edit_product_form"):
+                    new_price = st.number_input("Harga baharu (RM)", min_value=0.0, value=float(selected_product["price"]), step=0.50)
+                    new_stock = st.number_input("Stok baharu", min_value=0, value=int(selected_product["stock"]), step=1)
+                    is_active = st.checkbox("Produk dipaparkan di kedai", value=bool(selected_product["active"]))
+                    update_product = st.form_submit_button("Kemaskini Produk")
+                if update_product:
+                    with get_connection() as conn:
+                        conn.execute(
+                            "UPDATE products SET price=?, stock=?, active=? WHERE id=?",
+                            (float(new_price), int(new_stock), int(is_active), int(selected_id))
+                        )
+                    st.success
