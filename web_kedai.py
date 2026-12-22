@@ -1,13 +1,13 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Kedai Kraftangan Kita",
+    page_title="DAPUR ABANG DIN",
     page_icon="🏪",
     layout="wide"
 )
 
 st.title("🏪 Kedai Kraftangan Kita")
-st.subheader("Selamat Datang ke Pusat Kraftangan Buatan Tangan")
+st.subheader("Selamat Datang ke Dapur Abang Din")
 st.write("---")
 
 # Guna gambar dari internet — tak perlu fail sendiri!
